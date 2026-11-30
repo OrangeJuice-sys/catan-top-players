@@ -800,11 +800,11 @@ function phaseGap(games) {
 function drawPhases() {
   const dim = DIMS[el('phSplit').value];
   const groups = dim.order.map((k) => [k, GAMES.filter((g) => dim.of(g) === k)]).filter(([, gs]) => gs.length);
-  const MAX = 1.8, w = (v) => `${Math.max(0, Math.min(1, v / MAX)) * 100}%`, sg = (v) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2);
+  const MAX = 1.8, w = (v) => `${Math.max(0, Math.min(1, v / MAX)) * 100}%`, sg = (v) => (Math.abs(v) < 0.005 ? '0.00' : (v > 0 ? '+' : '−') + Math.abs(v).toFixed(2));
   let h = `<div class="ph-row head"><span class="g">Games</span>${PHASES.map((p) => `<span>${p[2]}</span>`).join('')}</div>`;
   for (const [k, gs] of groups) {
     h += `<div class="ph-row"><span class="g">${k}<small>${gs.length} games</small></span>` + phaseGap(gs).map((c) => c.n < 20
-      ? `<span class="ph-cell"><small>too few games</small></span>`
+      ? `<span class="ph-cell"><small>${c.n ? 'too few games' : '–'}</small></span>`
       : `<span class="ph-cell" title="${c.n} games: ${sg(c.prod)} from producing more, ${sg(c.luck)} from dice luck"><b>${sg(c.gap)}</b><span class="st"><i style="width:${w(c.prod)};background:var(--sea)"></i><i style="width:${w(c.luck)};background:var(--gold)"></i></span><small>${sg(c.prod)} prod · ${sg(c.luck)} luck</small></span>`).join('') + `</div>`;
   }
   el('phGrid').innerHTML = h;

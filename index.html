@@ -270,6 +270,18 @@ svg .robring { fill: none; stroke: var(--win); stroke-width: 1.5; }
 .b2 .v { font: 0.85rem var(--mono); text-align: right; }
 .b2 .n { font: 0.75rem var(--mono); color: var(--muted); text-align: right; }
 @media (max-width: 480px) { .b2 { grid-template-columns: 7rem minmax(0,1fr) 3rem; } .b2 .n { display: none; } .irow { height: 52px; } }
+.ph { display: grid; gap: 6px; }
+.ph-row { display: grid; grid-template-columns: minmax(0, 11rem) repeat(4, minmax(0, 1fr)); gap: 8px 10px; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+.ph-row:last-child { border-bottom: 0; }
+.ph-row.head { font: 500 0.72rem var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); }
+.ph-row .g { font-size: 0.92rem; }
+.ph-row .g small { display: block; color: var(--muted); font: 0.75rem var(--mono); }
+.ph-cell { display: grid; gap: 3px; min-width: 0; }
+.ph-cell b { font: 500 0.95rem var(--mono); font-variant-numeric: tabular-nums; }
+.ph-cell .st { display: flex; height: 8px; background: var(--rest-soft); border-radius: 3px; overflow: hidden; }
+.ph-cell .st i { display: block; height: 100%; }
+.ph-cell small { font: 0.72rem var(--mono); color: var(--muted); }
+@media (max-width: 560px) { .ph-row { grid-template-columns: repeat(4, minmax(0, 1fr)); } .ph-row .g { grid-column: 1 / -1; } .ph-row.head .g { display: none; } }
 </style>
 
 <nav class="top" aria-label="Sections">
@@ -446,6 +458,22 @@ svg .robring { fill: none; stroke: var(--win); stroke-width: 1.5; }
   <p>Winners' biggest edge is <b>grain and ore</b>, the city and dev-card resources: about 3 more of each per game. Most of that comes from where they built, and the rest is luck. Lumber barely differs.</p>
   <p>The robber works against winners. Their hexes were blocked for 5.2 cards a game (others 4.6), and they lost 6.1 cards to steals (others 4.2) while stealing 5.5.</p>
   <p class="note"><b>Caveat.</b> Expected income counts the buildings a player had at each roll. Early luck that paid for extra buildings shows up as "producing more", so the true share of luck is somewhat above half. Setups are nearly equal (20.4 vs 20.2 pips), so winners don't start with better spots.</p>
+</section>
+
+<section id="phases">
+  <div class="eyebrow">When the cards come</div>
+  <h2>Winners pull ahead on cards slowly, then all at once</h2>
+  <p>Each cell is how many more cards per turn the winner got from rolls than the average player they beat, in that stretch of the game. The bar splits it into <b style="color:var(--sea)">producing more</b> (better spots, more cities) and <b style="color:var(--gold)">dice luck</b>. Split the games to see which winners got their edge early and which got it late.</p>
+  <div class="ctrls"><label class="ctl"><span>Split by</span><select id="phSplit"></select></label></div>
+  <div class="ph" id="phGrid"></div>
+  <ul class="method-list">
+    <li><b>Turns 1–5 barely matter.</b> Winners get just 0.3 more cards a turn than the table, mostly from the dice. Their edge grows to about 1 card a turn after turn 15, half production and half luck.</li>
+    <li><b>Fast wins ride hot dice.</b> In games won by turn 14, winners were 0.6–0.9 cards a turn luckier than the table from turn 6 on.</li>
+    <li><b>Slow starts still win.</b> In games that went past turn 18, the winner had almost no card edge through turn 15 (+0.2 to +0.3 a turn, none of it luck), then pulled away late.</li>
+    <li><b>Road-heavy openings build the production edge fastest:</b> +0.5 cards a turn from production by turns 6–10, against +0.2 for OWS. OWS winners' edge comes later and leans more on luck.</li>
+    <li><b>"Neither" winners finish strongest:</b> +1.5 cards a turn after turn 15, mostly from cities.</li>
+  </ul>
+  <p class="note">A turn is each player's own turn count. "Turn 16–end" only counts games that lasted that long. Expected cards run about 3% high for every player, so the split compares winners with the table rather than with an absolute expectation.</p>
 </section>
 
 <section>
@@ -752,6 +780,36 @@ function drawBars() {
   el('nBars').innerHTML = rows.map(([h, items]) => `<h3>${h}</h3>${items.map(([k, v, n]) => `<div class="b2"><span>${k}</span><span class="tr"><i style="--w:${(v / 35) * 100}%;--c:${v >= 25 ? 'var(--win)' : 'var(--rest)'}"></i><em style="left:${(25 / 35) * 100}%"></em></span><span class="v">${v.toFixed(1)}%</span><span class="n">${n}</span></div>`).join('')}`).join('');
 }
 
+const PHASES = [[1, 5, 'Turns 1–5'], [6, 10, 'Turns 6–10'], [11, 15, 'Turns 11–15'], [16, 99, 'Turn 16–end']];
+function phaseGap(games) {
+  return PHASES.map(([a, b]) => {
+    let wa = 0, we = 0, wt = 0, oa = 0, oe = 0, ot = 0, n = 0;
+    for (const g of games) {
+      const R = g.R; if (R.length < a) continue; n++;
+      const e = Math.min(b, R.length), prev = a > 1 ? R[a - 2] : null, t = e - a + 1;
+      for (let s = 0; s < 4; s++) {
+        const ca = R[e - 1][s][3] - (prev ? prev[s][3] : 0), ce = R[e - 1][s][5] - (prev ? prev[s][5] : 0);
+        if (s === g.w) { wa += ca; we += ce; wt += t; } else { oa += ca; oe += ce; ot += t; }
+      }
+    }
+    if (!n) return { n };
+    const W = wa / wt, O = oa / ot, pw = we / wt, po = oe / ot;
+    return { n, gap: W - O, prod: pw - po, luck: (W - pw) - (O - po) };
+  });
+}
+function drawPhases() {
+  const dim = DIMS[el('phSplit').value];
+  const groups = dim.order.map((k) => [k, GAMES.filter((g) => dim.of(g) === k)]).filter(([, gs]) => gs.length);
+  const MAX = 1.8, w = (v) => `${Math.max(0, Math.min(1, v / MAX)) * 100}%`, sg = (v) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2);
+  let h = `<div class="ph-row head"><span class="g">Games</span>${PHASES.map((p) => `<span>${p[2]}</span>`).join('')}</div>`;
+  for (const [k, gs] of groups) {
+    h += `<div class="ph-row"><span class="g">${k}<small>${gs.length} games</small></span>` + phaseGap(gs).map((c) => c.n < 20
+      ? `<span class="ph-cell"><small>too few games</small></span>`
+      : `<span class="ph-cell" title="${c.n} games: ${sg(c.prod)} from producing more, ${sg(c.luck)} from dice luck"><b>${sg(c.gap)}</b><span class="st"><i style="width:${w(c.prod)};background:var(--sea)"></i><i style="width:${w(c.luck)};background:var(--gold)"></i></span><small>${sg(c.prod)} prod · ${sg(c.luck)} luck</small></span>`).join('') + `</div>`;
+  }
+  el('phGrid').innerHTML = h;
+}
+
 function initExplorer() {
   el('xMetric').innerHTML = Object.entries(METRICS).map(([k, m]) => `<option value="${k}">${m.label}</option>`).join('');
   el('xSplit').innerHTML = Object.entries(DIMS).map(([k, d]) => `<option value="${k}">${d.label}</option>`).join('');
@@ -763,7 +821,9 @@ function initExplorer() {
   el('gMetric').onchange = () => openGame(cur);
   el('gPrev').onclick = () => openGame(cur - 1); el('gNext').onclick = () => openGame(cur + 1);
   el('gRand').onclick = () => openGame(1 + Math.floor(Math.random() * GAMES.length));
-  drawExplorer(); drawTree(); openGame(1); drawAhead(); drawBars();
+  el('phSplit').innerHTML = Object.entries(DIMS).map(([k, d]) => `<option value="${k}">${d.label}</option>`).join('');
+  el('phSplit').value = 'len'; el('phSplit').onchange = drawPhases;
+  drawExplorer(); drawTree(); openGame(1); drawAhead(); drawBars(); drawPhases();
   let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawTree, 150); });
 }
 initExplorer();

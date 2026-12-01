@@ -498,6 +498,57 @@ svg .robring { fill: none; stroke: var(--win); stroke-width: 1.5; }
   <p class="note">A turn is each player's own turn count. "Turn 16–end" only counts games that lasted that long. Expected cards run about 3% high for every player, so the split compares winners with the table rather than with an absolute expectation.</p>
 </section>
 
+<section id="effluck">
+  <div class="eyebrow">Effective luck</div>
+  <h2>The robber takes back about a third of good dice</h2>
+  <p>Dice luck here is the cards a player's numbers paid, compared with what they should pay on rolls that aren't a 7. Effective luck then subtracts what the 7s cost them: cards blocked by the robber, cards stolen and cards discarded. Cards they stole from others count back in their favor.</p>
+  <div class="tiles">
+    <div class="tile"><b>47%</b><span>of robber moves stole from the luckiest rival (unluckiest 20%)</span></div>
+    <div class="tile"><b>39%</b><span>stolen from the luckier of two rivals tied on points (other 24%)</span></div>
+    <div class="tile"><b>~⅓</b><span>of the extra cards from hot dice lost to 7s and the robber</span></div>
+    <div class="tile"><b>5</b><span>cards stolen per game by everyone, lucky or not</span></div>
+  </div>
+  <h3>Who the robber goes after</h3>
+  <p>Each time the robber moved, the mover's three rivals ranked by how lucky their dice had been so far (8,196 moves).</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Rival</th><th class="n">Robber on their hex</th><th class="n">Card stolen from them</th></tr></thead>
+    <tbody>
+      <tr><td>Luckiest dice so far</td><td class="n hl">70%</td><td class="n hl">47%</td></tr>
+      <tr><td>Middle</td><td class="n">60%</td><td class="n">32%</td></tr>
+      <tr><td>Unluckiest dice so far</td><td class="n">50%</td><td class="n">20%</td></tr>
+    </tbody>
+  </table></div>
+  <p>Ranking rivals by points on the board gives almost the same split (51% stolen from the leader, 19% from the last), so most of this is the table robbing the leader. But luck draws the robber on its own: between two rivals tied on points, the one whose dice ran 10%+ hotter was stolen from 39% of the time, against 24%. They hold more cards and have more buildings to block.</p>
+  <h3>How much of the luck gets taken back</h3>
+  <p>Cards per game for every player (1,836), grouped by how their dice ran.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Dice vs expected</th><th class="n">Players</th><th class="n">Extra cards from dice</th><th class="n">Blocked</th><th class="n">Stolen from them</th><th class="n">Discarded</th><th class="n">They stole</th><th class="n">Lost vs a typical player</th><th class="n">Win rate</th></tr></thead>
+    <tbody>
+      <tr><td>20%+ below</td><td class="n">110</td><td class="n">−12.9</td><td class="n">2.2</td><td class="n">2.6</td><td class="n">2.5</td><td class="n">3.8</td><td class="n">4.5 fewer</td><td class="n">1%</td></tr>
+      <tr><td>10–20% below</td><td class="n">251</td><td class="n">−7.6</td><td class="n">3.6</td><td class="n">3.7</td><td class="n">2.7</td><td class="n">4.0</td><td class="n">2.7 fewer</td><td class="n">11%</td></tr>
+      <tr><td>0–10% below</td><td class="n">565</td><td class="n">−2.7</td><td class="n">4.4</td><td class="n">4.4</td><td class="n">4.3</td><td class="n">4.7</td><td class="n">1.0 fewer</td><td class="n">17%</td></tr>
+      <tr><td>0–10% above</td><td class="n">542</td><td class="n">+2.8</td><td class="n">5.5</td><td class="n">5.2</td><td class="n">4.8</td><td class="n">5.0</td><td class="n">0.9 more</td><td class="n">29%</td></tr>
+      <tr><td>10–20% above</td><td class="n">265</td><td class="n">+8.1</td><td class="n">5.8</td><td class="n">5.7</td><td class="n">5.5</td><td class="n">5.0</td><td class="n">2.7 more</td><td class="n">44%</td></tr>
+      <tr><td>20%+ above</td><td class="n">103</td><td class="n">+14.8</td><td class="n">6.7</td><td class="n">5.6</td><td class="n">6.2</td><td class="n">4.7</td><td class="n hl">4.9 more</td><td class="n hl">59%</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Win rate by effective luck</h3>
+  <div class="dist">
+    <div class="drow"><span>20%+ below</span><span class="track"><i style="--w:23%;--c:var(--rest)"></i></span><span class="v">12%</span></div>
+    <div class="drow"><span>10–20% below</span><span class="track"><i style="--w:47%;--c:var(--rest)"></i></span><span class="v">25%</span></div>
+    <div class="drow"><span>0–10% below</span><span class="track"><i style="--w:62%"></i></span><span class="v">33%</span></div>
+    <div class="drow"><span>0–10% above</span><span class="track"><i style="--w:85%"></i></span><span class="v">45%</span></div>
+    <div class="drow"><span>10%+ above</span><span class="track"><i style="--w:100%"></i></span><span class="v">53%</span></div>
+  </div>
+  <ul class="method-list">
+    <li><b>The 7s even things out, but only partly.</b> A player whose dice paid about 15 extra cards lost about 5 more than a typical player and kept about 10. Unlucky players get about a third of their shortfall back the same way.</li>
+    <li><b>Lucky players don't steal more.</b> Everyone steals about 5 cards a game, because everyone rolls 7s at the same rate.</li>
+    <li><b>Discards follow hot dice.</b> Lucky players discard more (6.2 a game against 2.5) because they hold more cards when a 7 hits.</li>
+    <li><b>Most players end below expected.</b> Blocks, steals and discards take about 16% of what the numbers pay, so effective luck is negative for 85% of players. Compare players with each other, not with zero.</li>
+  </ul>
+  <p class="note">Dice luck in this section leaves the robber out of "expected", unlike the dice luck section above, so blocks show up here as a cost. Players with fewer than 10 expected cards in a game are left out.</p>
+</section>
+
 <section>
   <div class="eyebrow">Setup</div>
   <h2>Openings barely separate winners from losers</h2>
